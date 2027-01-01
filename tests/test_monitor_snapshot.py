@@ -612,7 +612,7 @@ def test_restore_dict_rejects_non_mapping_root(bad_root):
 
 
 @pytest.mark.parametrize("section", ["detectors", "sinks"])
-@pytest.mark.parametrize("bad_value", [["bad"], "bad", 42])
+@pytest.mark.parametrize("bad_value", [["bad"], "bad", 42, None])
 def test_restore_dict_rejects_non_mapping_sections_without_partial_apply(section, bad_value):
     monitor = Monitor([ErrorCascadeDetector()], [ListSink()])
     cascade = cast(ErrorCascadeDetector, monitor._detectors[0])

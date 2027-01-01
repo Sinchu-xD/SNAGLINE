@@ -1149,7 +1149,9 @@ class Monitor:
             fh.write(payload)
         os.replace(tmp, path)
 
-    def restore_dict(self, data: dict[str, Any], strict_names: bool = False) -> None:
+    def restore_dict(
+        self, data: Mapping[str, Any], strict_names: bool = False
+    ) -> None:
         """Restore detector/sink state produced by ``snapshot_dict``.
 
         ``strict_names=True`` additionally requires the current detector
@@ -1172,17 +1174,13 @@ class Monitor:
                 f"snapshot format_version {version!r} incompatible with "
                 f"{SNAPSHOT_FORMAT_VERSION}"
             )
-        raw_detectors = data.get("detectors")
-        if raw_detectors is not None and not isinstance(raw_detectors, Mapping):
-            raise ValueError(
-                f"snapshot 'detectors' must be a mapping, got {type(raw_detectors).__name__}"
-            )
-        raw_sinks = data.get("sinks")
-        if raw_sinks is not None and not isinstance(raw_sinks, Mapping):
-            raise ValueError(
-                f"snapshot 'sinks' must be a mapping, got {type(raw_sinks).__name__}"
-            )
-        dumped_detectors: Mapping[str, Any] = raw_detectors or {}
+        for section in ("detectors", "sinks"):
+            if section in data and not isinstance(data[section], Mapping):
+                raise ValueError(
+                    f"snapshot {section!r} must be a mapping, got "
+                    f"{type(data[section]).__name__}"
+                )
+        dumped_detectors: Mapping[str, Any] = data.get("detectors") or {}
         # Validate before mutating (strict mode): the composition check below
         # reads only the snapshot's keys and the monitor's detector list, so
         # running it first guarantees a rejected restore applies no state at
@@ -1274,7 +1272,7 @@ class Monitor:
                 "slot(s); ignored",
                 len(orphaned),
             )
-        dumped_sinks: Mapping[str, Any] = raw_sinks or {}
+        dumped_sinks: Mapping[str, Any] = data.get("sinks") or {}
         consumed_sinks: set[str] = set()
         for i, sink in enumerate(self._sinks):
             load = getattr(sink, "load_state", None)
