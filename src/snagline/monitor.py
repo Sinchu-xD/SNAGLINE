@@ -1149,9 +1149,7 @@ class Monitor:
             fh.write(payload)
         os.replace(tmp, path)
 
-    def restore_dict(
-        self, data: Mapping[str, Any], strict_names: bool = False
-    ) -> None:
+    def restore_dict(self, data: Mapping[str, Any], strict_names: bool = False) -> None:
         """Restore detector/sink state produced by ``snapshot_dict``.
 
         ``strict_names=True`` additionally requires the current detector
